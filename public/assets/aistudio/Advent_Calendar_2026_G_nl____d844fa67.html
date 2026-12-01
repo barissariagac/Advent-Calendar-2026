@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advent Calendar 2026 — 30 Günlük Yolculuk</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF6F3',
+            paperWarm: '#F4ECE6',
+            coral: '#DF484D',
+            coralDeep: '#C6373C',
+            blush: '#EE8C9B',
+            blushSoft: '#FCECEF',
+            ink: '#2E2225',
+            inkMuted: '#867378',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6F3;
+      background-image:
+        radial-gradient(rgba(223, 72, 77, 0.035) 1px, transparent 0),
+        radial-gradient(rgba(238, 140, 155, 0.04) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #2E2225;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Posta pulu hissiyatlı kart kenarları */
+    .stamp-card {
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, opacity 0.25s ease;
+    }
+
+    .stamp-card::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.32);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .stamp-card.unlocked:hover {
+      transform: translateY(-4px) scale(1.025);
+      box-shadow: 0 12px 24px -8px rgba(223, 72, 77, 0.28);
+    }
+
+    .stamp-card.unlocked:active {
+      transform: scale(0.97);
+    }
+
+    /* Bugünün kapısı için zarif nabız efekti */
+    @keyframes todayGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(223, 72, 77, 0.42), 0 8px 20px -6px rgba(223, 72, 77, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(223, 72, 77, 0), 0 10px 24px -4px rgba(223, 72, 77, 0.42);
+      }
+    }
+    .today-pulse {
+      animation: todayGlow 2.6s ease-in-out infinite;
+    }
+
+    /* Kilitli kapıya dokunulduğunda sallanma animasyonu */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-1.5deg); }
+      40% { transform: translateX(5px) rotate(1.5deg); }
+      60% { transform: translateX(-3.5px) rotate(-0.8deg); }
+      80% { transform: translateX(3.5px) rotate(0.8deg); }
+    }
+    .shake-locked {
+      animation: gentleShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Kapı açılış animasyonu */
+    @keyframes doorUnfold {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-unfold {
+      animation: doorUnfold 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Soruya tıklamaya yönlendiren animasyonlar */
+    @keyframes tapRipple {
+      0% {
+        transform: scale(0.75);
+        opacity: 0.75;
+      }
+      70% {
+        transform: scale(1.75);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.75);
+        opacity: 0;
+      }
+    }
+
+    @keyframes tapFingerBob {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      45% {
+        transform: translate(-3px, -3px) scale(0.92);
+      }
+      60% {
+        transform: translate(-1px, -1px) scale(0.96);
+      }
+    }
+
+    @keyframes cardInvitePulse {
+      0%, 100% {
+        border-color: rgba(223, 72, 77, 0.22);
+        box-shadow: 0 4px 16px -4px rgba(223, 72, 77, 0.08);
+      }
+      50% {
+        border-color: rgba(223, 72, 77, 0.52);
+        box-shadow: 0 6px 22px -4px rgba(223, 72, 77, 0.2);
+      }
+    }
+
+    .tap-ripple-ring {
+      animation: tapRipple 1.9s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .tap-pointer-bob {
+      animation: tapFingerBob 1.9s ease-in-out infinite;
+    }
+
+    .question-invite-glow {
+      animation: cardInvitePulse 2.4s ease-in-out infinite;
+    }
+
+    /* İlham kartlarının yumuşak açılışı */
+    @keyframes hintReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .hint-enter {
+      animation: hintReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Dokunma anında çıkan su dalgası */
+    @keyframes clickWave {
+      0% {
+        transform: scale(0);
+        opacity: 0.35;
+      }
+      100% {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+    .click-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(223, 72, 77, 0.22);
+      pointer-events: none;
+      animation: clickWave 0.6s ease-out forwards;
+    }
+
+    /* Tematik illüstrasyon animasyonları */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-vinyl {
+      transform-origin: center;
+      animation: slowSpin 14s linear infinite;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-soft {
+      animation: floatSoft 3.6s ease-in-out infinite;
+    }
+
+    @keyframes steamRise {
+      0% { transform: translateY(4px); opacity: 0; }
+      40% { opacity: 0.75; }
+      100% { transform: translateY(-9px); opacity: 0; }
+    }
+    .steam-1 { animation: steamRise 3.2s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 3.2s ease-in-out 1.1s infinite; }
+    .steam-3 { animation: steamRise 3.2s ease-in-out 2.1s infinite; }
+
+    @keyframes twinkleSoft {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .twinkle-1 { transform-origin: center; animation: twinkleSoft 2.8s ease-in-out infinite; }
+    .twinkle-2 { transform-origin: center; animation: twinkleSoft 3.5s ease-in-out 0.9s infinite; }
+    .twinkle-3 { transform-origin: center; animation: twinkleSoft 2.4s ease-in-out 1.6s infinite; }
+
+    /* Özel ince kaydırma çubuğu */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(223, 72, 77, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(223, 72, 77, 0.45);
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between selection:bg-blush/30 selection:text-ink">
+
+  <!-- Üst Çubuk: Tarih, Sorular Listesi ve Ses Efekti -->
+  <header class="w-full max-w-2xl px-4 pt-5 pb-2 flex items-center justify-between no-print">
+    <div class="flex items-center gap-2 text-xs font-medium text-inkMuted bg-white/80 backdrop-blur-sm border border-blush/25 px-3 py-1.5 rounded-full shadow-sm">
+      <span class="w-2 h-2 rounded-full bg-coral inline-block"></span>
+      <span id="todayDateBadge"></span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Açılan Sorular Listesi Butonu -->
+      <button
+        id="openArchiveBtn"
+        type="button"
+        class="flex items-center gap-1.5 text-xs font-medium text-ink bg-white/90 hover:bg-white border border-blush/30 px-3 py-2 rounded-full shadow-sm transition active:scale-95"
+        aria-label="Açılan Soruları Görüntüle"
+      >
+        <svg class="w-3.5 h-3.5 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>Sorular</span>
+        <span id="completedCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-blushSoft text-coral font-semibold">0/30</span>
+      </button>
+
+      <!-- Dokunma Sesi Aç/Kapa -->
+      <button
+        id="soundToggleBtn"
+        type="button"
+        class="p-2 rounded-full bg-white/90 hover:bg-white border border-blush/30 text-inkMuted hover:text-coral shadow-sm transition active:scale-95"
+        title="Dokunma sesini aç / kapat"
+        aria-label="Dokunma sesini aç veya kapat"
+      >
+        <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H3v6h3l5 4V5z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana Takvim Sayfası -->
+  <main class="w-full max-w-xl px-4 py-4 sm:py-6 flex-1 flex flex-col items-center no-print">
+    <!-- Kâğıt Çerçeve -->
+    <section class="w-full bg-white/85 backdrop-blur-md rounded-[28px] shadow-[0_20px_60px_-20px_rgba(180,68,78,0.16)] border border-white p-5 sm:p-8 relative overflow-hidden">
+
+      <!-- Üst Başlık ve Elmas Süslemeleri -->
+      <div class="flex items-start justify-center relative mb-6 sm:mb-7">
+        <div class="absolute left-1 sm:left-4 top-2 flex items-center gap-1.5 select-none" aria-hidden="true">
+          <span class="w-2.5 h-2.5 bg-blush rotate-45 inline-block rounded-[1px]"></span>
+          <span class="w-4 h-4 bg-coral rotate-45 inline-block rounded-[2px] -mt-3"></span>
+          <span class="w-2 h-2 bg-blush/70 rotate-45 inline-block rounded-[1px] mt-3"></span>
+        </div>
+
+        <div class="text-center select-none">
+          <p class="font-serif text-2xl sm:text-3xl leading-tight tracking-wide text-coral font-semibold">
+            Advent
+          </p>
+          <p class="font-serif italic text-xl sm:text-2xl leading-tight tracking-wide text-blush -mt-0.5">
+            Calendar
+          </p>
+          <p class="font-serif text-2xl sm:text-[28px] leading-tight tracking-[0.18em] text-coral/90 font-semibold mt-0.5">
+            2026
+          </p>
+          <p class="text-[11px] sm:text-xs text-inkMuted mt-2 font-normal tracking-wide">
+            Her gün tek bir kapı, bir şarkı ve kendine dürüst bir durak.
+          </p>
+        </div>
+
+        <div class="absolute right-2 sm:right-5 top-4 flex items-center gap-1 select-none opacity-75" aria-hidden="true">
+          <span class="w-2 h-2 bg-coral/70 rotate-45 inline-block rounded-[1px]"></span>
+          <span class="w-3 h-3 bg-blush rotate-45 inline-block rounded-[1px] mt-3"></span>
+        </div>
+      </div>
+
+      <!-- Durum Göstergesi -->
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-inkMuted mb-5">
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-coral"></span> Açık
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Deftere Yazıldı
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-blush/45 border border-coral/30"></span> Kilitli
+        </span>
+      </div>
+
+      <!-- 30 Günlük Pul Izgarası -->
+      <div
+        id="calendarGrid"
+        class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3 w-full"
+        role="grid"
+        aria-label="30 Günlük Advent Takvimi"
+      >
+        <!-- JavaScript ile 30 pul kartı oluşturulacak -->
+      </div>
+
+      <!-- Alt İlerleme ve Elmas Süslemeleri -->
+      <div class="mt-6 pt-4 border-t border-blush/20 flex items-center justify-between">
+        <div class="flex-1 mr-4">
+          <div class="flex items-center justify-between text-[11px] text-inkMuted mb-1.5">
+            <span id="progressLabel">Aralık Yolculuğu</span>
+            <span id="unlockedInfo" class="font-medium text-coral">0 / 30 kapı açık</span>
+          </div>
+          <div class="w-full h-1.5 bg-blushSoft rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-coral to-blush rounded-full transition-all duration-500" style="width: 3.3%;"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 select-none" aria-hidden="true">
+          <span class="w-2 h-2 bg-blush rotate-45 inline-block rounded-[1px]"></span>
+          <span class="w-3.5 h-3.5 bg-coral rotate-45 inline-block rounded-[2px]"></span>
+          <span class="w-2.5 h-2.5 bg-blush/80 rotate-45 inline-block rounded-[1px]"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ÖZEL TOAST MESAJ KUTUSU -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 w-[92%] max-w-sm no-print"
+  >
+    <div class="bg-ink text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-white/10">
+      <div id="toastIcon" class="w-8 h-8 rounded-xl bg-coral/25 text-blush flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <div class="text-xs leading-relaxed">
+        <p id="toastTitle" class="font-semibold text-white">Henüz Zamanı Gelmedi</p>
+        <p id="toastMessage" class="text-white/75 mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GÜN SORUSU MODALI -->
+  <div
+    id="journalModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="w-full max-w-xl max-h-[92vh] bg-paper rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
+      <!-- Modal Üst Çubuk -->
+      <div class="px-5 sm:px-7 pt-5 pb-3.5 bg-white/80 border-b border-blush/20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalStampMini" class="w-10 h-10 rounded-xl bg-coral text-white flex items-center justify-center shrink-0 shadow-sm font-serif font-semibold text-base">
+            1
+          </div>
+          <div class="min-w-0">
+            <p id="modalChapter" class="text-[10px] sm:text-[11px] uppercase tracking-widest text-coral font-semibold truncate">
+              1. Bölüm · Bugünün Fotoğrafı
+            </p>
+            <h2 id="modalTitle" class="font-serif text-lg sm:text-xl font-semibold text-ink truncate">
+              Zaman Kapsülü
+            </h2>
+          </div>
+        </div>
+
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="p-2.5 rounded-full bg-paperWarm/80 hover:bg-blushSoft text-inkMuted hover:text-coral transition active:scale-95 shrink-0"
+          aria-label="Kapat"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Kaydırılabilir İçerik -->
+      <div class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-4">
+
+        <!-- TEMATİK İLLÜSTRASYON KARTI (Seçili özel günler için) -->
+        <div id="artworkSlot" class="hidden rounded-2xl overflow-hidden border border-blush/25 bg-white shadow-sm hint-enter">
+          <!-- Dinamik minimalist SVG kartpostal -->
+        </div>
+
+        <!-- GÜNÜN ŞARKISI · SADE YOUTUBE KARTI -->
+        <div id="musicPlayerSlot" class="rounded-2xl bg-white border border-blush/30 shadow-sm overflow-hidden hint-enter">
+          <div class="p-3.5 sm:p-4 flex items-center gap-3.5">
+            <!-- YouTube Kapak & Kart İçi Oynat Butonu -->
+            <button
+              id="inlinePlayBtn"
+              type="button"
+              aria-label="Şarkıyı kartın içinde oynat veya kapat"
+              class="relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl overflow-hidden bg-gradient-to-br from-coral to-blush shrink-0 group shadow-sm focus:outline-none focus:ring-2 focus:ring-coral/50 active:scale-95 transition"
+            >
+              <span class="absolute inset-0 flex items-center justify-center text-white/35">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+
+              <img
+                id="trackCoverImg"
+                src=""
+                alt="Şarkı kapağı"
+                class="hidden absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105"
+              />
+
+              <span class="absolute inset-0 bg-ink/30 group-hover:bg-ink/20 transition flex items-center justify-center">
+                <span class="w-9 h-9 rounded-full bg-coral/95 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                  <svg id="inlineIconPlay" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                  <svg id="inlineIconStop" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+
+            <!-- Şarkı Bilgisi & Aksiyon Butonları -->
+            <div class="min-w-0 flex-1">
+              <p id="trackMoodLabel" class="text-[10px] uppercase tracking-wider font-semibold text-coral truncate">
+                Günün Şarkısı
+              </p>
+              <p id="trackTitleEl" class="text-xs sm:text-sm font-semibold text-ink truncate mt-0.5">
+                Kenan Doğulu — Tutamıyorum Zamanı
+              </p>
+
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <button
+                  id="inlinePlayPillBtn"
+                  type="button"
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-coral text-white hover:bg-coralDeep shadow-sm transition active:scale-95"
+                >
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                  <span id="inlinePlayPillText">Burada Çal</span>
+                </button>
+
+                <a
+                  id="ytSearchLink"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-blushSoft text-coral hover:bg-blush/25 transition"
+                  title="Şarkıyı doğrudan YouTube'da aç"
+                >
+                  <span>YouTube</span>
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+
+                <button
+                  id="copySongNameBtn"
+                  type="button"
+                  class="inline-flex items-center text-[11px] font-medium px-2.5 py-1 rounded-full bg-paperWarm hover:bg-blushSoft text-inkMuted hover:text-coral transition"
+                  title="YouTube linkini kopyala"
+                >
+                  Link
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kart İçi Açılır YouTube Oynatıcı (Tam Şarkı) -->
+          <div id="inlineYtContainer" class="hidden border-t border-blush/20 bg-black">
+            <div class="relative w-full aspect-video bg-black">
+              <iframe
+                id="inlineYtIframe"
+                class="w-full h-full border-0"
+                src=""
+                title="Günün Şarkısı · YouTube Oynatıcı"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div id="ytPreviewHint" class="hidden px-3.5 py-2 bg-ink text-white/80 text-[10px] leading-relaxed flex items-center justify-between gap-2">
+              <span>Önizleme ortamı YouTube gömmeyi kısıtlarsa yayınladığın sitede tam açılır; şimdi YouTube'da açabilirsin.</span>
+              <a id="ytPreviewHintLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 text-blush font-semibold underline">Aç</a>
+            </div>
+          </div>
+
+          <!-- Söz ve Soru Bağı Şeridi -->
+          <div class="px-4 py-2.5 bg-blushSoft/55 border-t border-blush/20 flex items-start gap-2">
+            <svg class="w-3.5 h-3.5 text-coral shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+            </svg>
+            <p id="trackLyricTie" class="text-[11px] leading-relaxed text-ink/85 italic">
+              <!-- Dinamik söz-soru bağı -->
+            </p>
+          </div>
+        </div>
+
+        <!-- ETKİLEŞİMLİ SORU KARTI (Dokununca 1. İlham, Tekrar Dokununca 2. İlham) -->
+        <div
+          id="questionInteractiveCard"
+          role="button"
+          tabindex="0"
+          aria-label="İlham ipuçlarını açmak için soruya dokun"
+          class="relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-coral/25 cursor-pointer select-none transition-all duration-300 hover:border-coral/55 active:scale-[0.99] question-invite-glow"
+        >
+          <!-- Üst Etiket ve Tarih -->
+          <div class="flex items-center justify-between mb-3">
+            <span id="modalDayDate" class="text-[11px] font-medium text-blush bg-blushSoft/80 px-2.5 py-0.5 rounded-full">
+              1 Aralık 2026
+            </span>
+
+            <!-- İlham İlerleme Noktaları -->
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span id="hintDot1" class="w-2 h-2 rounded-full bg-blush/35 transition-all duration-300"></span>
+              <span id="hintDot2" class="w-2 h-2 rounded-full bg-blush/35 transition-all duration-300"></span>
+            </div>
+          </div>
+
+          <!-- Ana Soru Metni -->
+          <p id="modalQuestionText" class="font-serif text-[17px] sm:text-[19px] leading-relaxed text-ink font-medium">
+            <!-- Dinamik soru -->
+          </p>
+
+          <!-- Soruya Tıklamaya Yönlendiren Animasyonlu İpucu Alanı -->
+          <div id="tapCueBar" class="mt-4 pt-3 border-t border-blush/20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="relative w-7 h-7 flex items-center justify-center shrink-0">
+                <span id="tapRippleSpan" class="absolute inset-0 rounded-full border-2 border-coral/50 tap-ripple-ring"></span>
+                <span class="relative w-6 h-6 rounded-full bg-blushSoft text-coral flex items-center justify-center tap-pointer-bob">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11.25V6a2 2 0 10-4 0v7.5m0 0l-1.92-1.92a1.75 1.75 0 00-2.48 2.48l4.15 4.44A4 4 0 0013.66 20H16a4 4 0 004-4v-3.25a1.75 1.75 0 00-3.5 0V11m-1.5.25V9.5a1.75 1.75 0 113.5 0v1.75" />
+                  </svg>
+                </span>
+              </div>
+
+              <span id="tapCueLabel" class="text-xs font-medium text-coral">
+                İlham için soruya dokun
+              </span>
+            </div>
+
+            <span id="tapCueCounter" class="text-[11px] font-medium text-inkMuted bg-paperWarm px-2 py-0.5 rounded-full">
+              0 / 2
+            </span>
+          </div>
+        </div>
+
+        <!-- KADEMELİ İLHAM KARTLARI -->
+        <div id="hintsContainer" class="space-y-2.5 hidden">
+          <!-- İlham 1 -->
+          <div id="hintBox1" class="hidden bg-blushSoft/75 border border-blush/35 rounded-2xl px-4 py-3.5 hint-enter">
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-coral text-white text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <p class="text-[10px] uppercase tracking-wider font-semibold text-coral mb-0.5">İlk İlham</p>
+                <p id="hintText1" class="text-xs sm:text-[13px] leading-relaxed text-ink/90"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- İlham 2 -->
+          <div id="hintBox2" class="hidden bg-white border border-coral/25 rounded-2xl px-4 py-3.5 shadow-sm hint-enter">
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-blush text-white text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <p class="text-[10px] uppercase tracking-wider font-semibold text-blush mb-0.5">İkinci İlham</p>
+                <p id="hintText2" class="text-xs sm:text-[13px] leading-relaxed text-ink/90"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defterine Geçiş İçin Sakin Hatırlatma -->
+        <p class="text-center text-[11px] text-inkMuted/80 pt-1">
+          Defterini aç, şarkı fonda dönerken kendi cümlelerinle bu sorunun peşinden git.
+        </p>
+      </div>
+
+      <!-- Modal Alt Çubuk: Soruyu Kopyala & Defterime Yazdım -->
+      <div class="px-5 sm:px-7 py-4 bg-white/90 border-t border-blush/20 flex items-center justify-between gap-2.5">
+        <button
+          id="copySinglePromptBtn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-full bg-paperWarm/90 hover:bg-blushSoft text-inkMuted hover:text-coral text-xs font-medium transition active:scale-95 flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Soruyu Kopyala</span>
+        </button>
+
+        <button
+          id="toggleDoneBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-coral hover:bg-coralDeep text-white text-xs sm:text-sm font-medium shadow-md shadow-coral/25 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="toggleDoneLabel">Defterime Yazdım</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AÇILAN SORULAR LİSTESİ MODALI -->
+  <div
+    id="archiveModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="archiveTitle"
+  >
+    <div class="w-full max-w-2xl max-h-[90vh] bg-paper rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
+      <div class="px-5 sm:px-7 py-5 bg-white/85 border-b border-blush/20 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-coral font-semibold">Advent Calendar 2026</p>
+          <h2 id="archiveTitle" class="font-serif text-xl font-semibold text-ink">Açılan Sorular</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="copyDiaryBtn"
+            type="button"
+            class="text-xs font-medium text-coral bg-blushSoft hover:bg-blush/25 px-3 py-2 rounded-full transition active:scale-95 flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Tümünü Kopyala</span>
+          </button>
+
+          <button
+            id="closeArchiveBtn"
+            type="button"
+            class="p-2.5 rounded-full bg-paperWarm/80 hover:bg-blushSoft text-inkMuted hover:text-coral transition active:scale-95"
+            aria-label="Listeyi Kapat"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="archiveContent" class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-3.5">
+        <!-- Açılan günlerin soruları burada listelenir -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full py-5 text-center text-[11px] text-inkMuted/75 no-print">
+    Advent Calendar 2026 · Her gün bir kapı, bir şarkı, bir iz.
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. VERİ SETİ: 30 Günlük Soru, Bölüm, İkişer İlham ve Özgün Minimalist İkon
+       ========================================================================= */
+    const ADVENT_DAYS = [
+      // 1. Bölüm: Bugünün Fotoğrafı (1-7)
+      {
+        day: 1,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Zaman Kapsülü",
+        question: "10 yıl sonraki sana, yani tam şu an 2026'daki seni anlatacak bir kutu hazırlasan içine hangi eşyaları, kimleri ve hangi anıları koyardın?",
+        hints: [
+          "Bugün elinden düşmeyen ama 10 yıl sonra muhtemelen çoktan eskimiş olacak hangi küçük eşyayı seçerdin?",
+          "O kutuya sadece bir kişinin sesini veya birlikte güldüğünüz bir anı sığdırabilsen hangisi olurdu?"
+        ],
+        icon: `<path d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/>`
+      },
+      {
+        day: 2,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Görünmez Fon Müziği",
+        question: "Hayatının bu döneminin arka planında sürekli dönen ama artık kanıksadığın sesler, konuşmalar veya sessizlikler neler? On yıl sonra bunlardan birini tesadüfen duysan, seni bugün yaşadığın hangi ana ışınlardı?",
+        hints: [
+          "Evinin ya da yaşadığın sokağın günün farklı saatlerinde değişen o tipik sesleri neler?",
+          "Şu sıralar kulağında en çok yer eden şarkı, ortam sesi ya da bir insanın ses tonu hangisi?"
+        ],
+        icon: `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`
+      },
+      {
+        day: 3,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Küçük Tören",
+        question: "Dışarıdan bakıldığında çok sıradan görünen ama içten içe dengeni koruyan o küçük günlük alışkanlığın ne? Onu yapamadığın günlerde içinde ne eksiliyor?",
+        hints: [
+          "Günün hangi saatinde dünya biraz yavaşlıyor ve tamamen kendine kalıyorsun?",
+          "Bu alışkanlığı yaparken dikkat ettiğin, başkasına söylesen detaycı bulacağı küçük bir kuralın var mı?"
+        ],
+        icon: `<path d="M17 8h1a4 4 0 110 8h-1"/><path d="M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8z"/><path d="M6 2v3M10 2v3M14 2v3"/>`
+      },
+      {
+        day: 4,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Duyuların Haritası",
+        question: "İçinde bulunduğun bu hayat dönemini bir koku, bir tat ve günün belli bir saatiyle anlatacak olsan hangilerini seçerdin? Bu detaylar sana tam olarak hangi anı, mekânı ve ruh halini çağrıştırıyor?",
+        hints: [
+          "Şu anki ruh halin bir mevsim ya da hava durumu olsaydı dışarısı nasıl görünürdü?",
+          "Seçtiğin bu tat veya koku sende güven mi, heyecan mı yoksa bir arayış hissi mi uyandırıyor?"
+        ],
+        icon: `<path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/><circle cx="12" cy="12" r="2.5"/>`
+      },
+      {
+        day: 5,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Eski Bir Ağırlık",
+        question: "Bir yıl önce zihninde kocaman yer kaplayan ama bugün artık eski gücünü kaybetmiş bir meseleyi düşün. Onun ağırlığının hafiflediğini ilk ne zaman fark ettin ve bakış açında tam olarak ne kırıldı?",
+        hints: [
+          "O mesele çözüldüğü için mi hafifledi, yoksa sen ona verdiğin anlamı değiştirdiğin için mi?",
+          "Bugün benzer bir durumla karşılaşsan bir yıl önceki halinden farklı olarak ilk ne yapardın?"
+        ],
+        icon: `<path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8L2 22"/><path d="M17.5 15H9"/>`
+      },
+      {
+        day: 6,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Kafedeki Yabancı",
+        question: "Beş yıl önceki halin bir kafede karşı masada oturup seni uzaktan izlese; duruşunda, konuşmanda veya seçimlerinde en çok neye şaşırırdı ve hangi detay onu sessizce rahatlatırdı?",
+        hints: [
+          "Beş yıl önce çok önemsediğin ama bugün masada hiç gündeme bile gelmeyecek hangi dertten kurtulmuşsun?",
+          "Eski halinin 'bunu hiç kaybetmemiş' diye gülümseyeceği hangi huyun hâlâ yerinde duruyor?"
+        ],
+        icon: `<circle cx="9" cy="7" r="3"/><path d="M3 20v-1a5 5 0 015-5h2a5 5 0 015 5v1"/><circle cx="17" cy="8" r="2.5"/><path d="M21 20v-1a4 4 0 00-3-3.87"/>`
+      },
+      {
+        day: 7,
+        chapter: "1. Bölüm · Bugünün Fotoğrafı",
+        title: "Kayda Geçmeyen An",
+        question: "Bu hafta yaşanan, hiçbir fotoğraf galerisine girmeyecek ve kimseye anlatmaya değmeyecek kadar sıradan ama gününün dokusunu sessizce değiştiren bir anı seç. Onu bir film sahnesi gibi detaylandırarak yaz.",
+        hints: [
+          "O an tam olarak neredeydin; ışık nasıldı, yanında kim vardı ve aklından o saniye ne geçiyordu?",
+          "O küçük an yaşanmasaydı o günün geri kalanı sende nasıl bir iz bırakırdı?"
+        ],
+        icon: `<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20M2 8h5M2 16h5M17 8h5M17 16h5"/>`
+      },
+
+      // 2. Bölüm: Kökler ve Hafıza (8-14)
+      {
+        day: 8,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Eski Oyun, Yeni Biçim",
+        question: "Çocukken saatlerce bıkmadan yaptığın hangi şeyin izi bugünkü yetişkin hayatında farklı bir kılıkta hâlâ sürüyor? Peki o dönemki hangi merakını büyürken yanlışlıkla yolda bıraktın?",
+        hints: [
+          "O uğraşın seni en çok neyi içine çekiyordu — kurmak mı, toplamak mı, keşfetmek mi, yoksa tek başına kaybolmak mı?",
+          "Yolda bıraktığın o merakı bugün hiçbir beklenti olmadan yarım saatliğine denesen nasıl hissettirirdi?"
+        ],
+        icon: `<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>`
+      },
+      {
+        day: 9,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Görünmez Kavşak",
+        question: "O an sıradan bir gecikme, aksilik ya da tesadüf gibi görünen ama hayatını tamamen başka bir yola saptıran o kırılma anını anlat. O kapı açılmasaydı ya da kapanmasaydı, bugün hayatında neler ve kimler eksik olurdu?",
+        hints: [
+          "O olayın yaşandığı gün kendini ne kadar çaresiz, öfkeli ya da habersiz hissediyordun?",
+          "Bu kırılmanın seni bugünkü haline getiren en beklenmedik yan etkisi ne oldu?"
+        ],
+        icon: `<path d="M12 22V6"/><path d="M12 6l6 3-6 3"/><path d="M12 10L6 13l6 3"/>`
+      },
+      {
+        day: 10,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Ödünç Cümle",
+        question: "Yıllar önce birinden duyduğun ve bugün bile karar verirken seni etkileyen bir söz ya da tavsiye var mı? Onu ilk duyduğun günü ve hayatında işe yaradığı bir anı anlat.",
+        hints: [
+          "Bu sözü söyleyen kişinin ses tonu veya o anki yüz ifadesi hâlâ gözünün önüne geliyor mu?",
+          "İlk duyduğunda sıradan gelip de sonradan ağırlığını anladığın bir cümle miydi?"
+        ],
+        icon: `<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/>`
+      },
+      {
+        day: 11,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Pahalı Bir Ders",
+        question: "Zamanında sana gerçek bir konfor, zaman ya da gurur kaybettiren bir hatanı düşün. Onu romantize etmeye çalışmadan, bugünden baktığında o sürtünmenin sendeki hangi içgüdüyü kalıcı olarak değiştirdiğini yaz.",
+        hints: [
+          "O dönem görmezden geldiğin ilk uyarı işareti neydi?",
+          "Bu deneyimin sana kazandırdığı yeni refleks seni sonradan hangi benzer tuzaktan korudu?"
+        ],
+        icon: `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`
+      },
+      {
+        day: 12,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Hafızanın Krokisi",
+        question: "Gözlerini kapattığında ışığını, kokusunu ve duvarlarındaki küçük kusurları hâlâ ezbere hatırladığın eski bir oda veya sokak seç. O mekânı ve o duvarların içinde yaşayan eski halini anlat.",
+        hints: [
+          "O yerin penceresinden ya da köşesinden dışarı baktığında tam olarak ne görünürdü?",
+          "Bugün o kapıdan içeri girip o günkü seni orada otururken görsen ona ne fısıldardın?"
+        ],
+        icon: `<path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/>`
+      },
+      {
+        day: 13,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Alkışsız Zafer",
+        question: "Kimsenin senin için ne kadar zor olduğunu bilmediği, bu yüzden kimsenin alkışlamadığı ama kendi içinde büyük bir eşik saydığın bir başarını anlat. Onu senin gözünde bu kadar kıymetli yapan neydi?",
+        hints: [
+          "O eşiği geçmeden hemen önce vazgeçmeye ne kadar yaklaşmıştın?",
+          "Kimseye anlatma ihtiyacı duymadan kendi içinde gururlanmak sana ne hissettirdi?"
+        ],
+        icon: `<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"/>`
+      },
+      {
+        day: 14,
+        chapter: "2. Bölüm · Kökler ve Hafıza",
+        title: "Affetme Notu",
+        question: "Geçmişte kendine fazla yüklendiğin bir döneme dönüp o zamanki haline bir mektup yazsan neler söylerdin? Bugün bildiğin ama o zaman bilmediğin neyi onunla paylaşmak isterdin?",
+        hints: [
+          "O dönem kendini en çok hangi konuda yetersiz ya da geç kalmış hissediyordun?",
+          "Bugün çok sevdiğin bir arkadaşın o durumda olsaydı, kendine davrandığın kadar sert davranır mıydın?"
+        ],
+        icon: `<path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M22 6l-10 7L2 6"/>`
+      },
+
+      // 3. Bölüm: İnsanlar ve Aynalar (15-21)
+      {
+        day: 15,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Arka Plandaki Liman",
+        question: "Uzun sessizliklerde bile varlığını bilmenin sana güven verdiği kişi kim? Onun yanında rol yapmak zorunda kalmadığını en net hissettiğin bir anı ve bu ilişkinin sana neden iyi geldiğini yaz.",
+        hints: [
+          "Uzun aralıkların ardından yeniden buluştuğunuzda sohbet nasıl kaldığı yerden devam ediyor?",
+          "İşler ters gittiğinde onunla ilgili aklına ilk gelen cümlesi ya da tavrı ne oluyor?"
+        ],
+        icon: `<circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21"/><path d="M5 13H2a10 10 0 0020 0h-3"/>`
+      },
+      {
+        day: 16,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Söylenmemiş Teşekkür",
+        question: "Bugünkü karakterinde payı olan ama bunun belki farkında bile olmayan birine hiç göndermeyeceğin bir teşekkür mektubu yaz. Hayatına nasıl dokundu, sende neleri değiştirdi?",
+        hints: [
+          "Bu kişi hayatında uzun süre kalan biri miydi, yoksa kısa bir karşılaşmayla iz bırakan biri mi?",
+          "Onun yaptığı ya da söylediği o şey olmasaydı sende hangi kapı hiç açılmazdı?"
+        ],
+        icon: `<path d="M12 22v-9"/><path d="M12 13C12 8 16 5 20 5c0 4-3 8-8 8z"/><path d="M12 15C12 10 8 7 4 7c0 4 3 8 8 8z"/>`
+      },
+      {
+        day: 17,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Hangi Odada Nefes Alıyorsun?",
+        question: "Yanında sürekli kendini tarttığın insanlarla, yanında fark etmeden omuzlarının düştüğü insanlar arasındaki en belirgin fark ne? İkinci grubun sana verdiği o görünmez izin neyi değiştiriyor?",
+        hints: [
+          "Kendini kastığın ortamlarda en çok hangi yönünü gizleme ya da parlatma ihtiyacı hissediyorsun?",
+          "Rahat hissettiğin bir buluşmadan eve dönerken zihnindeki o hafiflik sana neyi anlatıyor?"
+        ],
+        icon: `<path d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/>`
+      },
+      {
+        day: 18,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Kazanılmış Bir Hayır",
+        question: "Zor yoldan öğrendiğin bir kişisel sınırını anlat. Eskiden o çizgiyi koruyamadığında bu sana neye mal oluyordu ve ilk kez 'uyumlu olmak' yerine kendi huzurunu seçtiğinde ne hissettin?",
+        hints: [
+          "O sınırı ilk koyduğunda hissettiğin suçluluk duygusu ne kadar sürdü ve yerini neye bıraktı?",
+          "Bu sınır hayatındaki hangi ilişkileri eledi, hangilerini daha sağlıklı hale getirdi?"
+        ],
+        icon: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>`
+      },
+      {
+        day: 19,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "İki Farklı Sen",
+        question: "Seni yalnızca iş veya okul ortamından tanıyan biriyle en yakın arkadaşın aynı masada oturup seni anlatsa, hikâyeleri nerede çakışır ve nerede taban tabana zıt düşerdi? Kapı kapandığında gerçekte hangisine daha yakınsın?",
+        hints: [
+          "Dışarıya gösterdiğin hangi özellik aslında seni koruyan bir zırh görevi görüyor?",
+          "En yakınlarının bildiği ama tanımayanların asla tahmin edemeyeceği o en şaşırtıcı yanın ne?"
+        ],
+        icon: `<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>`
+      },
+      {
+        day: 20,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Vedalaşmadan Kapanan Kapı",
+        question: "Büyük bir kavga ya da dramatik bir final olmadan, zamanla kendiliğinden solup kapanan bir dönemini ya da ilişkini düşün. Ondan geriye sende ne kaldı ve yokluğu hayatında neyi sessizce netleştirdi?",
+        hints: [
+          "O bağın ya da dönemin bittiğini hangi sıradan anda fark ettin?",
+          "Geride kalan anılara bugün baktığında özlem mi, huzur mu yoksa garip bir yabancılık mı baskın geliyor?"
+        ],
+        icon: `<path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>`
+      },
+      {
+        day: 21,
+        chapter: "3. Bölüm · İnsanlar ve Aynalar",
+        title: "Sevgi Dili",
+        question: "Birinin seni gerçekten önemsediğini hangi küçük ve gösterişsiz davranışlarından anlarsın? Bunu son zamanlarda en net hissettiğin anı ve sende bıraktığı duyguyu anlat.",
+        hints: [
+          "Büyük sözler ya da hediyeler yerine, senin için dikkatle hatırlanan hangi küçük detay kalbine dokunuyor?",
+          "Peki sen birini önemsediğini kelimeler kullanmadan en çok nasıl belli ediyorsun?"
+        ],
+        icon: `<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>`
+      },
+
+      // 4. Bölüm: İç Dünya ve Cesaret (22-26)
+      {
+        day: 22,
+        chapter: "4. Bölüm · İç Dünya ve Cesaret",
+        title: "Raftaki Hayat",
+        question: "'Bir gün mutlaka' etiketiyle yıllardır zihninde beklettiğin o merak ya da yol ne? Zaman ve para gibi kibar bahaneleri bir kenara bırakırsan; başlamayarak kendini aslında neyden koruyorsun — hayal kırıklığından mı, acemi görünmekten mi, yoksa aslında o kadar da sevmeyeceğini fark etmekten mi?",
+        hints: [
+          "Bu hayali kurmak sana şu an onu gerçekten yaşamaktan daha mı güvenli geliyor?",
+          "Kimseye haber vermeden ve mükemmel olma şartı koymadan bu hafta atabileceğin en küçük ilk adım ne olurdu?"
+        ],
+        icon: `<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>`
+      },
+      {
+        day: 23,
+        chapter: "4. Bölüm · İç Dünya ve Cesaret",
+        title: "Kıskançlığın Pusulası",
+        question: "Hayat tarzına, özgürlüğüne ya da bir becerisine baktığında içinde hafif bir sızı, kıskançlık ya da gizli bir imrenme uyandıran birini düşün. Bu duyguyu yargılamak yerine bir ipucu gibi takip et: Senin henüz yaşamadığın hangi arzunu işaret ediyor?",
+        hints: [
+          "O kişinin sahip olduğu sonucun kendisine mi özeniyorsun, yoksa o sonuca giderken gösterdiği cesarete mi?",
+          "Kendi hayatında onun yaşadığı o hissin küçük bir versiyonunu üretmek için neyi değiştirmen gerekirdi?"
+        ],
+        icon: `<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>`
+      },
+      {
+        day: 24,
+        chapter: "4. Bölüm · İç Dünya ve Cesaret",
+        title: "Zihindeki Açık Sekmeler",
+        question: "Telefon ve bildirimlerin ötesinde; zihninin arka planında en çok yer kaplayan o görünmez zorunluluk, kıyas ya da bitmeyen iç diyalog ne? Onu otuz günlüğüne susturabilsen, açılan boşlukta en çok neyi duymak isterdin?",
+        hints: [
+          "Bu zihinsel gürültü en çok günün hangi saatinde veya hangi durumdan sonra sesini yükseltiyor?",
+          "Bu baskıyı aslında kendi beklentin mi besliyor, yoksa başkalarının gözündeki imajın mı?"
+        ],
+        icon: `<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>`
+      },
+      {
+        day: 25,
+        chapter: "4. Bölüm · İç Dünya ve Cesaret",
+        title: "Verimsiz Olma İzni",
+        question: "Kendini geliştirmek, verimli olmak ya da birine bir şey kanıtlamak zorunda olmadığın, hatta 'faydalı iş yapmanın' yasak olduğu tek bir gün hayal et. Zihnin bu boşluğa ilk saatlerde nasıl tepki verirdi ve suçluluk duygusu dağıldığında günün doğal olarak nereye akardı?",
+        hints: [
+          "Hiçbir şey üretmeden durduğunda içindeki 'boşa vakit harcıyorsun' sesi kimin tonuyla konuşuyor?",
+          "Akşam olduğunda 'hiçbir iş bitirmedim ama harika geçti' diyebileceğin tek bir keyif ne olurdu?"
+        ],
+        icon: `<path d="M6 2h12M6 22h12"/><path d="M7 2v5a5 5 0 0010 0V2"/><path d="M7 22v-5a5 5 0 0110 0v5"/>`
+      },
+      {
+        day: 26,
+        chapter: "4. Bölüm · İç Dünya ve Cesaret",
+        title: "Kendinden Sakladığın Gerçek",
+        question: "Günlük koşturmacanın hemen altında bekleyen ama adını koymaktan kaçındığın sessiz bir gerçek var mı — keyif alıyormuş gibi yapmaktan yorulduğun ya da yüksek sesle istemeye çekindiğin bir şey? Bugün onu çözmeye çalışmadan sadece kâğıda bırak.",
+        hints: [
+          "Bunu yüksek sesle kabul ettiğinde hayatında hangi düzenin bozulmasından çekiniyorsun?",
+          "Bu gerçeği kâğıda döktüğünde, onunla savaşmak yerine sadece varlığını kabul etmek sana nasıl hissettiriyor?"
+        ],
+        icon: `<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>`
+      },
+
+      // 5. Bölüm: Ufuk ve Kapanış (27-30)
+      {
+        day: 27,
+        chapter: "5. Bölüm · Ufuk ve Kapanış",
+        title: "Sıradan Bir Salı, 2029",
+        question: "Bundan üç yıl sonra sıradan bir salı akşamını hayal et. Büyük unvanları veya hedefleri değil; bulunduğun odayı, ışığı, kimlerle olduğunu, neyin tatlı yorgunluğunu taşıdığını ve sana 'doğru yerdeyim' dedirten o küçük detayı yaz.",
+        hints: [
+          "O akşam dışarıdan eve döndüğünde kapıyı açtığın an seni karşılayan ilk his ne?",
+          "Bugünkü hayatından o salı akşamına mutlaka taşımak istediğin bir şey ve geride bırakmak istediğin bir şey ne olurdu?"
+        ],
+        icon: `<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.74V17h8v-2.26A7 7 0 0012 2z"/>`
+      },
+      {
+        day: 28,
+        chapter: "5. Bölüm · Ufuk ve Kapanış",
+        title: "Bırakmak İstediğin İz",
+        question: "Yıllar sonra seni yakından tanıyan biri başka birine senden bahsediyor olsa, nasıl bir insan ve nasıl anılar anlatmasını isterdin? Bugünkü gündelik seçimlerin o tabloyla ne kadar örtüşüyor?",
+        hints: [
+          "İnsanların seninle geçirdikleri zamanın ardından akıllarında kalmasını istediğin en baskın his ne?",
+          "O tabloya biraz daha yaklaşmak için yarından itibaren değiştirebileceğin tek bir küçük tavır hangisi?"
+        ],
+        icon: `<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>`
+      },
+      {
+        day: 29,
+        chapter: "5. Bölüm · Ufuk ve Kapanış",
+        title: "Kendi Hikâyenin Okuru",
+        question: "Seni hiç tanımayan biri, adını bile bilmeden son 28 günde yazdıklarını baştan sona okusa; bu satırların yazarı hakkında tekrar eden hangi özlemi, hangi sessiz gücü ve hangi kör noktayı ilk bakışta fark ederdi?",
+        hints: [
+          "Bu 28 günlük defter bir kitap olsaydı, o yabancı okur kitabın kapağına nasıl bir başlık koyardı?",
+          "Yazdıklarına geri dönüp baktığında seni bile şaşırtan, 'aslında buna bu kadar takılıyormuşum' dediğin ortak bir tema var mı?"
+        ],
+        icon: `<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>`
+      },
+      {
+        day: 30,
+        chapter: "5. Bölüm · Ufuk ve Kapanış",
+        title: "Mühürlü Zarf",
+        question: "1. gündeki zaman kapsülünü kapatma vakti. Son 30 günde yazdıklarından sende en çok neyin izi kaldı? 2036'daki kendine; bugün en çok neye tutunduğunu, nelerin aynı kalmasını ve nelerin dönüşmesini umduğunu anlatan bir kapanış mektubu yaz.",
+        hints: [
+          "2036'daki sen bu mektubu okurken muhtemelen hangi bugünkü endişene şefkatle gülümseyecek?",
+          "1. gündeki kutuya bugün son anda ekleyeceğin veya kutudan çıkaracağın bir şey oldu mu?"
+        ],
+        icon: `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/>`
+      }
+    ];
+
+    /* =========================================================================
+       2. 30 GÜNÜN TAMAMINA ÖZEL TÜRKÇE ŞARKILAR (DOĞRULANMIŞ YOUTUBE ID'LERİ)
+          Sözleri soruyla birebir örtüşen Popüler Retro Pop + Güncel Indie + 2 Ebru Gündeş
+       ========================================================================= */
+    const DAY_SONGS = {
+      1: {
+        artist: "Kenan Doğulu",
+        track: "Tutamıyorum Zamanı",
+        ytId: "xGzDUYPr0GQ",
+        mood: "Zaman Kapsülü · Retro Pop",
+        lyricTie: "“Tutamıyorum zamanı, gel desem de gelmiyor…” — Akıp giden 2026'yı durdurup 10 yıl sonraki kendine bir kutuda saklamak için."
+      },
+      2: {
+        artist: "Teoman",
+        track: "İstanbul'da Sonbahar",
+        ytId: "8PMtuZLEMR0",
+        mood: "Görünmez Fon Müziği · Türkçe Rock",
+        lyricTie: "“İstanbul'da sonbahar…” — Yaşadığın şehrin ve mevsimin arka planında sürekli dönen o tanıdık fon."
+      },
+      3: {
+        artist: "Gökhan Türkmen",
+        track: "Çatı Katı",
+        ytId: "40AQBO2JVWo",
+        mood: "Küçük Tören · Pop",
+        lyricTie: "“Küçücük bir evim olsun, çatı katı…” — Dışarıdan sıradan görünen ama içten içe dengeni koruyan o küçük kişisel alan ve rutin."
+      },
+      4: {
+        artist: "Evdeki Saat",
+        track: "Uzunlar",
+        ytId: "TaUuYrpvMS0",
+        mood: "Duyuların Haritası · Alternatif",
+        lyricTie: "“Uzunlar yanıyor…” — Günün belli bir saatini, ışığını ve içinde bulunduğun dönemin atmosferini duyularla tarif ederken."
+      },
+      5: {
+        artist: "Madrigal",
+        track: "Seni Dert Etmeler",
+        ytId: "h5oHhGlWKf0",
+        mood: "Eski Bir Ağırlık · Madrigal",
+        lyricTie: "“Seni dert etmeler, kendi kendime yetmeler…” — Eskiden kocaman yer kaplayan ama artık omzundan inen o mesele."
+      },
+      6: {
+        artist: "Şebnem Ferah",
+        track: "Sil Baştan",
+        ytId: "yjGigzkkXMM",
+        mood: "Kafedeki Yabancı · Türkçe Rock",
+        lyricTie: "“Sil baştan başlamak gerek bazen…” — Beş yıl önceki halin karşı masadan bugünkü dönüşümünü izlerken."
+      },
+      7: {
+        artist: "Mavi Gri",
+        track: "Papatyalar",
+        ytId: "9470ksIbJ9k",
+        mood: "Kayda Geçmeyen An · Mavi Gri",
+        lyricTie: "“Papatyalar…” — Fotoğraf galerisine girmeyen ama gününün dokusunu sessizce güzelleştiren o küçük detay."
+      },
+      8: {
+        artist: "Nil Karaibrahimgil",
+        track: "Kanatlarım Var Ruhumda",
+        ytId: "iZRje1SsaD8",
+        mood: "Eski Oyun, Yeni Biçim · Pop",
+        lyricTie: "“Kanatlarım var ruhumda…” — Çocukken saatlerce bıkmadan kurduğun oyunlara ve o özgür meraka selam."
+      },
+      9: {
+        artist: "Dedublüman",
+        track: "Belki",
+        ytId: "7-_qRtGbCTE",
+        mood: "Görünmez Kavşak · Dedublüman",
+        lyricTie: "“Belki…” — O sıradan tesadüf yaşanmasaydı, o kapı açılmasaydı bugün hayatın nereye akardı?"
+      },
+      10: {
+        artist: "Yüzyüzeyken Konuşuruz",
+        track: "Dinle Beni Bi'",
+        ytId: "sMAnwI_J8iI",
+        mood: "Ödünç Cümle · Alternatif",
+        lyricTie: "“Dinle beni bi'…” — Yıllar önce duyduğun ve bugün karar verirken bile kulağında yankılanan o söz."
+      },
+      11: {
+        artist: "Mavi Gri",
+        track: "Altüst Olmuşum",
+        ytId: "g0nFXZ-kpL4",
+        mood: "Pahalı Bir Ders · Mavi Gri",
+        lyricTie: "“Altüst olmuşum…” — Sana konfor kaybettiren ama içgüdülerini kalıcı olarak değiştiren o sarsıcı deneyim."
+      },
+      12: {
+        artist: "Tarkan",
+        track: "Kış Güneşi",
+        ytId: "-CxauCeQ_SQ",
+        mood: "Hafızanın Krokisi · Retro Pop",
+        lyricTie: "“Kış güneşi gibi ısıtır beni…” — Gözünü kapattığında ışığını ve sıcaklığını hâlâ ezbere hatırladığın o eski oda ya da sokak."
+      },
+      13: {
+        artist: "Adamlar",
+        track: "Koca Yaşlı Şişko Dünya",
+        ytId: "qClNBm-cVZY",
+        mood: "Alkışsız Zafer · Adamlar",
+        lyricTie: "“Koca yaşlı şişko dünya…” — Kimsenin alkışını beklemeden, bu gürültünün içinde kendi eşiğini sessizce aşmak."
+      },
+      14: {
+        artist: "Sezen Aksu",
+        track: "Gülümse",
+        ytId: "qgfLk8Uksxo",
+        mood: "Affetme Notu · Pop Klasiği",
+        lyricTie: "“Hadi gülümse, bulutlar gitsin…” — Geçmişte kendine fazla yüklendiğin o yorgun haline şefkatli bir mektup."
+      },
+      15: {
+        artist: "Ebru Gündeş",
+        track: "Sen Allah'ın Bir Lütfusun",
+        ytId: "UaVYu6DYYlc",
+        mood: "Arka Plandaki Liman · Ebru Gündeş",
+        lyricTie: "“Sen Allah'ın bir lütfusun, gözlerimin nurusun…” — Uzun sessizliklerde bile varlığı sana güven ve şükür veren o insan."
+      },
+      16: {
+        artist: "Kalben",
+        track: "Sadece",
+        ytId: "q19UZSj28fU",
+        mood: "Söylenmemiş Teşekkür · Kalben",
+        lyricTie: "“Sadece…” — Gösterişsiz bir dokunuşla bugünkü karakterinde iz bırakan kişiye içten bir teşekkür."
+      },
+      17: {
+        artist: "Dolu Kadehi Ters Tut",
+        track: "Madem",
+        ytId: "Y3RXd7EasIU",
+        mood: "Hangi Odada Nefes Alıyorsun? · DKTT",
+        lyricTie: "“Madem…” — Kendini sürekli tarttığın odalarla yanında omuzlarının düştüğü o gerçek yakınlık arasındaki fark."
+      },
+      18: {
+        artist: "Mor ve Ötesi",
+        track: "Oyunbozan",
+        ytId: "uQziTZhkmDI",
+        mood: "Kazanılmış Bir Hayır · Mor ve Ötesi",
+        lyricTie: "“Oyunbozan…” — Sırf uyumlu görünmek için susmak yerine oyunu bozup kendi sınırını çizdiğin o an."
+      },
+      19: {
+        artist: "maNga",
+        track: "Cevapsız Sorular",
+        ytId: "fZYZPANBF6g",
+        mood: "İki Farklı Sen · Türkçe Rock",
+        lyricTie: "“Cevapsız sorular…” — Dışarıya gösterdiğin zırh ile kapı kapandığında baş başa kaldığın gerçek sen arasında."
+      },
+      20: {
+        artist: "Dolu Kadehi Ters Tut",
+        track: "Yapma N'olursun",
+        ytId: "uvLwSpoYMc4",
+        mood: "Vedalaşmadan Kapanan Kapı · DKTT",
+        lyricTie: "“Yapma n'olursun…” — Büyük bir kavga olmadan zamanla kendiliğinden solup kapanan o dönemlerin burukluğu."
+      },
+      21: {
+        artist: "Duman",
+        track: "Elleri Ellerime",
+        ytId: "SdmaCTEhcoU",
+        mood: "Sevgi Dili · Türkçe Rock",
+        lyricTie: "“Elleri ellerime, gözleri gözlerime…” — Büyük sözler yerine küçük ve gösterişsiz bir davranışta hissedilen gerçek önemseme."
+      },
+      22: {
+        artist: "Kaan Boşnak",
+        track: "Bırakma Kendini",
+        ytId: "lk6RtwMCHho",
+        mood: "Raftaki Hayat · Alternatif",
+        lyricTie: "“Bırakma kendini…” — 'Bir gün mutlaka' diye yıllardır rafta beklettiğin o merakı indirip ilk adımı atma cesareti."
+      },
+      23: {
+        artist: "Yaşlı Amca",
+        track: "Ve Ben",
+        ytId: "s9mI9I9bTbI",
+        mood: "Kıskançlığın Pusulası · Yaşlı Amca",
+        lyricTie: "“Ve ben…” — Başkasının özgürlüğüne imrenirken aslında kendi henüz yaşamadığın arzunu fark etme anı."
+      },
+      24: {
+        artist: "Mor ve Ötesi",
+        track: "Bir Derdim Var",
+        ytId: "7RW8n4iXZbA",
+        mood: "Zihindeki Açık Sekmeler · Mor ve Ötesi",
+        lyricTie: "“Bir derdim var, artık tutamam içimde…” — Zihninin arka planında susmadan dönen o görünmez iç diyalog."
+      },
+      25: {
+        artist: "Melike Şahin",
+        track: "Diva Yorgun",
+        ytId: "9ZIBcQBJnRU",
+        mood: "Verimsiz Olma İzni · Pop",
+        lyricTie: "“Biliyordun bu diva yorgun…” — Sürekli verimli olma baskısını bırakıp kendine suçluluksuz mola verme izni."
+      },
+      26: {
+        artist: "Ebru Gündeş",
+        track: "Araftayım",
+        ytId: "OchBEUPFrzI",
+        mood: "Kendinden Sakladığın Gerçek · Ebru Gündeş",
+        lyricTie: "“Ne gidenim ne kalanım, araftayım…” — Adını koymaktan çekindiğin, çözmeye çalışmadan kâğıda bırakacağın o arada kalmışlık."
+      },
+      27: {
+        artist: "Pinhâni",
+        track: "Dünyadan Uzak",
+        ytId: "cKLzfnf6Y_Y",
+        mood: "Sıradan Bir Salı, 2029 · Pinhâni",
+        lyricTie: "“Yaşamak istiyorum, dünyadan uzak…” — Üç yıl sonra telaştan uzak, 'doğru yerdeyim' dediğin o huzurlu salı akşamı."
+      },
+      28: {
+        artist: "Dolu Kadehi Ters Tut",
+        track: "Dilerim Ki",
+        ytId: "aDju79MtUR8",
+        mood: "Bırakmak İstediğin İz · DKTT",
+        lyricTie: "“Dilerim ki…” — Yıllar sonra senden bahsedilirken insanların kalbinde kalmasını istediğin o sıcak iz."
+      },
+      29: {
+        artist: "Mabel Matiz",
+        track: "Fırtınadayım",
+        ytId: "kLGvPVQ7Djs",
+        mood: "Kendi Hikâyenin Okuru · Pop",
+        lyricTie: "“Fırtınadayım…” — Son 28 günde yazdığın tüm duygusal dalgalara yabancı bir okur gibi uzaktan bakarken."
+      },
+      30: {
+        artist: "Melike Şahin & Mert Demir",
+        track: "Pusulam Rüzgar",
+        ytId: "V_GM-XeqMcc",
+        mood: "Final · Mühürlü Zarf",
+        lyricTie: "“Hayaller cepte durur, doğuyor içime bir cesaret…” — 2026 kutusunu mühürleyip 2036'ya umutla seslenirken."
+      }
+    };
+
+    /* =========================================================================
+       3. SEÇİLİ ÖZEL GÜNLER İÇİN TEMATİK İLLÜSTRASYONLAR
+       ========================================================================= */
+    const DAY_ARTWORKS = {
+      1: { type: "capsule", caption: "2026 Hatıra Kutusu" },
+      2: { type: "vinyl", caption: "Günün Fon Müziği" },
+      3: { type: "morningCup", caption: "Sabahın Sakin Töreni" },
+      6: { type: "cafeTable", caption: "Karşı Masadaki Yabancı" },
+      7: { type: "filmFrame", caption: "Kayda Geçmeyen Bir Kare" },
+      12: { type: "windowMemory", caption: "Eski Pencereden Sızan Işık" },
+      14: { type: "letterSeal", caption: "Geçmişe Mühürlü Not" },
+      24: { type: "nightSky", caption: "Zihindeki Sekmeler Kapanırken" },
+      27: { type: "evening2029", caption: "Sıradan Bir Salı Akşamı, 2029" },
+      30: { type: "sealedCapsule", caption: "2026 → 2036 · Kapanış Mührü" }
+    };
+
+    function getArtworkSVG(type, caption) {
+      let innerSvg = "";
+
+      if (type === "capsule") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgCap" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FCECEF"/>
+                <stop offset="100%" stop-color="#FAF2EB"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="150" fill="url(#bgCap)"/>
+            <circle cx="95" cy="36" r="2.5" fill="#DF484D" class="twinkle-1"/>
+            <circle cx="268" cy="40" r="3" fill="#EE8C9B" class="twinkle-2"/>
+            <path d="M236 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#E4A95B" class="twinkle-3"/>
+            <path d="M122 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#DF484D" opacity="0.65" class="twinkle-2"/>
+            <g class="float-soft">
+              <rect x="134" y="34" width="34" height="40" rx="4" transform="rotate(-11 151 54)" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.4"/>
+              <rect x="139" y="39" width="24" height="22" rx="2" transform="rotate(-11 151 54)" fill="#FCECEF"/>
+              <circle cx="148" cy="47" r="3" fill="#DF484D" opacity="0.65"/>
+              <rect x="192" y="38" width="38" height="28" rx="4" transform="rotate(9 211 52)" fill="#FFFFFF" stroke="#DF484D" stroke-width="1.3"/>
+              <path d="M194 42l17 12 17-10" fill="none" stroke="#EE8C9B" stroke-width="1.3" transform="rotate(9 211 52)"/>
+            </g>
+            <path d="M118 82h124v46a6 6 0 01-6 6H124a6 6 0 01-6-6V82z" fill="#DF484D"/>
+            <rect x="110" y="72" width="140" height="14" rx="4" fill="#EE8C9B"/>
+            <rect x="171" y="72" width="18" height="62" fill="#FAF6F3" opacity="0.88"/>
+            <rect x="157" y="96" width="46" height="18" rx="9" fill="#FFFFFF"/>
+            <text x="180" y="108.5" text-anchor="middle" font-family="Playfair Display, serif" font-size="10.5" font-weight="600" fill="#DF484D">2026</text>
+          </svg>`;
+      } else if (type === "vinyl") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FCECEF"/>
+            <rect x="92" y="20" width="176" height="110" rx="16" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.5"/>
+            <g class="spin-vinyl" style="transform-origin: 162px 75px;">
+              <circle cx="162" cy="75" r="42" fill="#2E2225"/>
+              <circle cx="162" cy="75" r="35" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+              <circle cx="162" cy="75" r="28" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+              <circle cx="162" cy="75" r="16" fill="#DF484D"/>
+              <circle cx="162" cy="75" r="4.5" fill="#FAF6F3"/>
+              <path d="M162 59 A16 16 0 0 1 178 75" fill="none" stroke="#FCECEF" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <circle cx="242" cy="40" r="7" fill="#EE8C9B"/>
+            <path d="M242 40 L226 88 L215 95" fill="none" stroke="#867378" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="float-soft" fill="none" stroke="#DF484D" stroke-width="1.6" stroke-linecap="round">
+              <path d="M56 62v-18l12-3v18"/>
+              <circle cx="53" cy="63" r="3" fill="#DF484D"/>
+              <circle cx="65" cy="60" r="3" fill="#DF484D"/>
+              <path d="M292 78v-16l10-2v16" stroke="#EE8C9B"/>
+              <circle cx="289" cy="79" r="2.8" fill="#EE8C9B" stroke="none"/>
+              <circle cx="299" cy="77" r="2.8" fill="#EE8C9B" stroke="none"/>
+            </g>
+          </svg>`;
+      } else if (type === "morningCup") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FAF2EB"/>
+            <polygon points="0,0 165,0 245,150 65,150" fill="#FFFFFF" opacity="0.55"/>
+            <circle cx="72" cy="34" r="16" fill="#EE8C9B" opacity="0.35"/>
+            <path d="M166 64 C162 54, 170 46, 166 36" fill="none" stroke="#DF484D" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" class="steam-1"/>
+            <path d="M180 60 C176 48, 184 40, 180 28" fill="none" stroke="#EE8C9B" stroke-width="2" stroke-linecap="round" class="steam-2"/>
+            <path d="M194 64 C190 54, 198 46, 194 36" fill="none" stroke="#DF484D" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round" class="steam-3"/>
+            <path d="M148 72h64v32a24 24 0 01-24 24h-16a24 24 0 01-24-24V72z" fill="#DF484D"/>
+            <path d="M212 80h10a12 12 0 010 24h-10" fill="none" stroke="#DF484D" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="180" cy="72" rx="32" ry="6" fill="#EE8C9B"/>
+            <ellipse cx="180" cy="129" rx="48" ry="6" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.5"/>
+          </svg>`;
+      } else if (type === "cafeTable") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FAF2EB"/>
+            <line x1="180" y1="0" x2="180" y2="26" stroke="#867378" stroke-width="1.8"/>
+            <polygon points="154,48 206,48 250,145 110,145" fill="#FDE6B8" opacity="0.32"/>
+            <path d="M158 48a22 22 0 0144 0z" fill="#DF484D"/>
+            <circle cx="180" cy="50" r="5" fill="#FDE6B8"/>
+            <rect x="122" y="96" width="22" height="20" rx="5" fill="#EE8C9B"/>
+            <path d="M122 101h-5a5 5 0 000 10h5" fill="none" stroke="#EE8C9B" stroke-width="2.5"/>
+            <rect x="216" y="96" width="22" height="20" rx="5" fill="#DF484D"/>
+            <path d="M238 101h5a5 5 0 010 10h-5" fill="none" stroke="#DF484D" stroke-width="2.5"/>
+            <rect x="96" y="116" width="168" height="9" rx="4.5" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.5"/>
+            <line x1="180" y1="125" x2="180" y2="150" stroke="#867378" stroke-width="3"/>
+          </svg>`;
+      } else if (type === "filmFrame") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FCECEF"/>
+            <rect x="24" y="28" width="312" height="94" rx="10" fill="#2E2225"/>
+            <g fill="#FAF6F3" opacity="0.85">
+              <rect x="40" y="35" width="12" height="8" rx="2"/><rect x="68" y="35" width="12" height="8" rx="2"/>
+              <rect x="96" y="35" width="12" height="8" rx="2"/><rect x="124" y="35" width="12" height="8" rx="2"/>
+              <rect x="152" y="35" width="12" height="8" rx="2"/><rect x="180" y="35" width="12" height="8" rx="2"/>
+              <rect x="208" y="35" width="12" height="8" rx="2"/><rect x="236" y="35" width="12" height="8" rx="2"/>
+              <rect x="264" y="35" width="12" height="8" rx="2"/><rect x="292" y="35" width="12" height="8" rx="2"/>
+              <rect x="40" y="107" width="12" height="8" rx="2"/><rect x="68" y="107" width="12" height="8" rx="2"/>
+              <rect x="96" y="107" width="12" height="8" rx="2"/><rect x="124" y="107" width="12" height="8" rx="2"/>
+              <rect x="152" y="107" width="12" height="8" rx="2"/><rect x="180" y="107" width="12" height="8" rx="2"/>
+              <rect x="208" y="107" width="12" height="8" rx="2"/><rect x="236" y="107" width="12" height="8" rx="2"/>
+              <rect x="264" y="107" width="12" height="8" rx="2"/><rect x="292" y="107" width="12" height="8" rx="2"/>
+            </g>
+            <rect x="40" y="50" width="84" height="50" rx="4" fill="#EE8C9B" opacity="0.55"/>
+            <rect x="138" y="50" width="84" height="50" rx="4" fill="#FAF2EB"/>
+            <circle cx="198" cy="64" r="7" fill="#DF484D" opacity="0.8"/>
+            <path d="M138 92 Q165 72 192 86 T222 82 L222 100 L138 100 Z" fill="#EE8C9B"/>
+            <rect x="236" y="50" width="84" height="50" rx="4" fill="#DF484D" opacity="0.45"/>
+          </svg>`;
+      } else if (type === "windowMemory") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FAF2EB"/>
+            <polygon points="136,118 224,118 276,150 96,150" fill="#FDE6B8" opacity="0.42"/>
+            <path d="M136 62a44 44 0 0188 0v56h-88V62z" fill="#FCECEF" stroke="#DF484D" stroke-width="2.5"/>
+            <circle cx="196" cy="54" r="10" fill="#FDE6B8"/>
+            <path d="M150 78h26a8 8 0 000-16 11 11 0 00-21-2 7 7 0 00-5 18z" fill="#FFFFFF" class="float-soft"/>
+            <line x1="180" y1="18" x2="180" y2="118" stroke="#DF484D" stroke-width="2"/>
+            <line x1="136" y1="74" x2="224" y2="74" stroke="#DF484D" stroke-width="2"/>
+            <rect x="128" y="116" width="104" height="7" rx="3.5" fill="#EE8C9B"/>
+          </svg>`;
+      } else if (type === "letterSeal") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#FCECEF"/>
+            <path d="M98 118 Q112 72 132 36" fill="none" stroke="#EE8C9B" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="107" cy="86" rx="9" ry="4" transform="rotate(-35 107 86)" fill="#EE8C9B" opacity="0.7"/>
+            <ellipse cx="122" cy="60" rx="8" ry="4" transform="rotate(28 122 60)" fill="#EE8C9B" opacity="0.7"/>
+            <g class="float-soft">
+              <rect x="118" y="38" width="124" height="78" rx="10" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.6"/>
+              <path d="M120 42l60 42 60-42" fill="none" stroke="#EE8C9B" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="180" cy="82" r="13" fill="#DF484D"/>
+              <path d="M180 87.5l-4.5-4.3a3.2 3.2 0 014.5-4.5 3.2 3.2 0 014.5 4.5L180 87.5z" fill="#FCECEF"/>
+            </g>
+          </svg>`;
+      } else if (type === "nightSky") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <defs>
+              <linearGradient id="nightGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2E2225"/>
+                <stop offset="100%" stop-color="#4A3238"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="150" fill="url(#nightGrad)"/>
+            <path d="M196 42a26 26 0 1026 38 20 20 0 11-26-38z" fill="#FCECEF" class="float-soft"/>
+            <circle cx="88" cy="44" r="2.2" fill="#FDE6B8" class="twinkle-1"/>
+            <circle cx="126" cy="96" r="1.8" fill="#EE8C9B" class="twinkle-2"/>
+            <circle cx="268" cy="48" r="2.5" fill="#FCECEF" class="twinkle-3"/>
+            <circle cx="294" cy="94" r="2" fill="#FDE6B8" class="twinkle-1"/>
+            <circle cx="62" cy="102" r="1.6" fill="#FCECEF" class="twinkle-2"/>
+            <path d="M134 38l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#FDE6B8" class="twinkle-3"/>
+            <path d="M244 96l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#EE8C9B" class="twinkle-1"/>
+          </svg>`;
+      } else if (type === "evening2029") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <rect width="360" height="150" fill="#F5EAE4"/>
+            <rect x="64" y="22" width="84" height="92" rx="8" fill="#4A3238"/>
+            <circle cx="122" cy="46" r="9" fill="#FDE6B8" opacity="0.85"/>
+            <circle cx="88" cy="58" r="1.8" fill="#FCECEF" class="twinkle-1"/>
+            <line x1="106" y1="22" x2="106" y2="114" stroke="#F5EAE4" stroke-width="2"/>
+            <line x1="64" y1="68" x2="148" y2="68" stroke="#F5EAE4" stroke-width="2"/>
+            <polygon points="222,74 268,74 294,132 196,132" fill="#FDE6B8" opacity="0.45"/>
+            <path d="M226 74l8-28h22l8 28z" fill="#DF484D"/>
+            <line x1="245" y1="74" x2="245" y2="122" stroke="#867378" stroke-width="3"/>
+            <rect x="228" y="122" width="34" height="7" rx="3.5" fill="#EE8C9B"/>
+            <rect x="172" y="102" width="36" height="27" rx="4" fill="#FFFFFF" stroke="#EE8C9B" stroke-width="1.3"/>
+            <text x="190" y="119" text-anchor="middle" font-family="Playfair Display, serif" font-size="10" font-weight="600" fill="#DF484D">2029</text>
+          </svg>`;
+      } else if (type === "sealedCapsule") {
+        innerSvg = `
+          <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 block" aria-hidden="true">
+            <defs>
+              <linearGradient id="finGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FCECEF"/>
+                <stop offset="100%" stop-color="#F8E7DC"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="150" fill="url(#finGrad)"/>
+            <rect x="78" y="42" width="8" height="8" rx="1.5" transform="rotate(45 82 46)" fill="#DF484D" class="twinkle-1"/>
+            <rect x="276" y="46" width="9" height="9" rx="1.5" transform="rotate(45 280 50)" fill="#EE8C9B" class="twinkle-2"/>
+            <rect x="262" y="104" width="6" height="6" rx="1" transform="rotate(45 265 107)" fill="#E4A95B" class="twinkle-3"/>
+            <rect x="92" y="106" width="6" height="6" rx="1" transform="rotate(45 95 109)" fill="#EE8C9B" class="twinkle-2"/>
+            <g class="float-soft">
+              <rect x="112" y="34" width="136" height="84" rx="12" fill="#FFFFFF" stroke="#DF484D" stroke-width="1.6"/>
+              <path d="M115 39l65 44 65-44" fill="none" stroke="#EE8C9B" stroke-width="1.6"/>
+              <circle cx="180" cy="80" r="15" fill="#DF484D"/>
+              <text x="180" y="83.5" text-anchor="middle" font-family="Playfair Display, serif" font-size="9.5" font-weight="700" fill="#FFFFFF">30</text>
+              <text x="180" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" letter-spacing="1.6" fill="#867378">2026 → 2036</text>
+            </g>
+          </svg>`;
+      }
+
+      return `
+        <div class="relative">
+          ${innerSvg}
+          <span class="absolute bottom-2.5 right-3 text-[10px] font-medium tracking-wide bg-white/85 backdrop-blur-sm text-inkMuted px-2.5 py-0.5 rounded-full border border-blush/20">
+            ${caption}
+          </span>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       4. UYGULAMA DURUMU VE YEREL SAKLAMA
+       ========================================================================= */
+    const STORAGE_KEY = "advent_calendar_2026_done_v1";
+    const TARGET_YEAR = 2026;
+    const TARGET_MONTH_INDEX = 11; // Aralık (0-indexed)
+
+    const state = {
+      completedDays: {},
+      activeDay: null,
+      hintLevel: 0,
+      soundEnabled: true,
+      audioCtx: null,
+      toastTimer: null,
+      inlineYtOpen: false
+    };
+
+    function loadCompletedDays() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object") {
+            state.completedDays = parsed;
+          }
+        }
+      } catch (err) {
+        // Sandboxed ortamda localStorage kapalıysa bellekte çalış
+      }
+    }
+
+    function saveCompletedDays() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completedDays));
+      } catch (err) {
+        // Sessizce geç
+      }
+    }
+
+    /* =========================================================================
+       5. YOUTUBE KART İÇİ OYNATICI KONTROLÜ
+       ========================================================================= */
+    function isSandboxedPreview() {
+      return (
+        window.location.origin === "null" ||
+        window.location.protocol === "file:" ||
+        window.location.protocol === "about:" ||
+        window.location.protocol === "blob:"
+      );
+    }
+
+    function getYouTubeEmbedUrl(ytId) {
+      return `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1`;
+    }
+
+    function getYouTubeWatchUrl(ytId) {
+      return `https://www.youtube.com/watch?v=${ytId}`;
+    }
+
+    function setInlinePlayUI(isOpen) {
+      state.inlineYtOpen = isOpen;
+      document.getElementById("inlineIconPlay").classList.toggle("hidden", isOpen);
+      document.getElementById("inlineIconStop").classList.toggle("hidden", !isOpen);
+      document.getElementById("inlinePlayPillText").textContent = isOpen ? "Oynatıcıyı Kapat" : "Burada Çal";
+    }
+
+    function closeInlineYouTube() {
+      const container = document.getElementById("inlineYtContainer");
+      const iframe = document.getElementById("inlineYtIframe");
+      iframe.src = "";
+      container.classList.add("hidden");
+      setInlinePlayUI(false);
+    }
+
+    function openInlineYouTube(dayNum) {
+      const song = DAY_SONGS[dayNum];
+      if (!song || !song.ytId) return;
+
+      const container = document.getElementById("inlineYtContainer");
+      const iframe = document.getElementById("inlineYtIframe");
+      const previewHint = document.getElementById("ytPreviewHint");
+      const previewHintLink = document.getElementById("ytPreviewHintLink");
+
+      iframe.src = getYouTubeEmbedUrl(song.ytId);
+      container.classList.remove("hidden");
+      previewHintLink.href = getYouTubeWatchUrl(song.ytId);
+      previewHint.classList.toggle("hidden", !isSandboxedPreview());
+      setInlinePlayUI(true);
+    }
+
+    function toggleInlineYouTube() {
+      if (state.activeDay === null) return;
+      if (state.inlineYtOpen) {
+        closeInlineYouTube();
+      } else {
+        openInlineYouTube(state.activeDay);
+      }
+    }
+
+    function prepareSongForDay(dayNum) {
+      closeInlineYouTube();
+      const song = DAY_SONGS[dayNum];
+      if (!song) return;
+
+      const watchUrl = getYouTubeWatchUrl(song.ytId);
+      const coverImg = document.getElementById("trackCoverImg");
+
+      document.getElementById("trackMoodLabel").textContent = song.mood;
+      document.getElementById("trackTitleEl").textContent = `${song.artist} — ${song.track}`;
+      document.getElementById("trackLyricTie").textContent = song.lyricTie;
+      document.getElementById("ytSearchLink").href = watchUrl;
+
+      coverImg.classList.add("hidden");
+      if (song.ytId) {
+        coverImg.onload = () => coverImg.classList.remove("hidden");
+        coverImg.onerror = () => coverImg.classList.add("hidden");
+        coverImg.src = `https://i.ytimg.com/vi/${song.ytId}/hqdefault.jpg`;
+      } else {
+        coverImg.src = "";
+      }
+    }
+
+    /* =========================================================================
+       6. GERÇEK TARİH VE KİLİT MEKANİĞİ (Günü Gelmeden Soru Açılmaz)
+       ========================================================================= */
+    function getEffectiveNow() {
+      return new Date();
+    }
+
+    function isDayUnlocked(dayNum) {
+      const now = getEffectiveNow();
+      const unlockDate = new Date(TARGET_YEAR, TARGET_MONTH_INDEX, dayNum, 0, 0, 0);
+      return now.getTime() >= unlockDate.getTime();
+    }
+
+    function isTodayDay(dayNum) {
+      const now = getEffectiveNow();
+      return (
+        now.getFullYear() === TARGET_YEAR &&
+        now.getMonth() === TARGET_MONTH_INDEX &&
+        now.getDate() === dayNum
+      );
+    }
+
+    function getTimeUntilUnlock(dayNum) {
+      const now = getEffectiveNow();
+      const unlockDate = new Date(TARGET_YEAR, TARGET_MONTH_INDEX, dayNum, 0, 0, 0);
+      const diffMs = unlockDate.getTime() - now.getTime();
+      if (diffMs <= 0) return "";
+
+      const totalHours = Math.ceil(diffMs / (1000 * 60 * 60));
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+
+      if (days > 0 && hours > 0) return `${days} gün ${hours} saat kaldı`;
+      if (days > 0) return `${days} gün kaldı`;
+      return `${hours} saat kaldı`;
+    }
+
+    function formatDisplayDate(dateObj) {
+      const months = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+      ];
+      return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    /* =========================================================================
+       7. KÜÇÜK ARAYÜZ DOKUNMA SESİ (Sadece kapı/ilham geri bildirimi)
+       ========================================================================= */
+    function playChime(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!state.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          state.audioCtx = new AudioContextClass();
+        }
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+
+        const ctx = state.audioCtx;
+        const now = ctx.currentTime;
+
+        if (type === "open") {
+          [523.25, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.32);
+          });
+        } else if (type === "hint") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(state.hintLevel === 1 ? 740 : 880, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.036, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === "locked") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.1);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+      } catch (err) {
+        // Ses desteği yoksa sessizce geç
+      }
+    }
+
+    /* =========================================================================
+       8. ÖZEL TOAST BİLDİRİMİ & KOPYALAMA
+       ========================================================================= */
+    function showToast(title, message, variant = "lock") {
+      const box = document.getElementById("toastBox");
+      const titleEl = document.getElementById("toastTitle");
+      const msgEl = document.getElementById("toastMessage");
+      const iconEl = document.getElementById("toastIcon");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (variant === "success") {
+        iconEl.className = "w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0";
+        iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      } else {
+        iconEl.className = "w-8 h-8 rounded-xl bg-coral/25 text-blush flex items-center justify-center shrink-0";
+        iconEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+      }
+
+      box.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+      box.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+        box.classList.remove("opacity-100", "translate-y-0");
+      }, 3200);
+    }
+
+    function copyTextFallback(text, successTitle, successMsg) {
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) {
+          showToast(successTitle, successMsg, "success");
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successTitle, successMsg, "success");
+          });
+        }
+      } catch (err) {
+        showToast("Kopyalama Başarısız", "Metni kopyalarken bir sorun oluştu.", "lock");
+      } finally {
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    /* =========================================================================
+       9. TAKVİM IZGARASINI OLUŞTURMA
+       ========================================================================= */
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const now = getEffectiveNow();
+      grid.innerHTML = "";
+
+      document.getElementById("todayDateBadge").textContent = formatDisplayDate(now);
+
+      let unlockedCount = 0;
+      let completedCount = 0;
+
+      ADVENT_DAYS.forEach((item, index) => {
+        const unlocked = isDayUnlocked(item.day);
+        const isToday = isTodayDay(item.day);
+        const isDone = Boolean(state.completedDays[item.day]);
+
+        if (unlocked) unlockedCount++;
+        if (isDone) completedCount++;
+
+        const isCoral = index % 2 === 0;
+        const baseBg = isCoral ? "bg-coral" : "bg-blush";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.day = item.day;
+        btn.setAttribute("aria-label", `${item.day} Aralık - ${unlocked ? item.title : "Kilitli"}`);
+
+        const stateClasses = unlocked
+          ? `unlocked ${baseBg} text-white shadow-sm cursor-pointer ${isToday ? "today-pulse ring-2 ring-offset-2 ring-coral/70" : ""}`
+          : `${baseBg} text-white/85 opacity-55 hover:opacity-70 cursor-not-allowed`;
+
+        btn.className = `stamp-card aspect-square rounded-2xl p-2.5 flex flex-col justify-between items-center ${stateClasses}`;
+
+        let statusBadge = "";
+        if (isDone) {
+          statusBadge = `
+            <span class="w-4 h-4 rounded-full bg-amber-300 text-ink flex items-center justify-center shadow-sm" title="Deftere yazıldı">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>`;
+        } else if (!unlocked) {
+          statusBadge = `
+            <span class="opacity-85" title="${item.day} Aralık'ta açılacak">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-5 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H7a2 2 0 00-2 2v6a2 2 0 002 2zm8-10V7a3 3 0 00-6 0v4h6z"/>
+              </svg>
+            </span>`;
+        } else if (isToday) {
+          statusBadge = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>`;
+        }
+
+        btn.innerHTML = `
+          <div class="w-full flex items-start justify-between z-10">
+            <span class="font-serif font-bold text-base sm:text-lg leading-none tracking-tight">${item.day}</span>
+            ${statusBadge}
+          </div>
+
+          <div class="flex-1 flex items-center justify-center z-10 my-0.5">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 ${unlocked ? "opacity-95" : "opacity-65"}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              ${item.icon}
+            </svg>
+          </div>
+
+          <div class="w-full text-center z-10">
+            <span class="block text-[9px] sm:text-[10px] font-medium tracking-wide truncate opacity-90">
+              ${isToday ? "Bugün" : (unlocked ? "Aç" : `${item.day} Ara`)}
+            </span>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => handleDayClick(item.day, btn));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("completedCountBadge").textContent = `${completedCount}/30`;
+      document.getElementById("unlockedInfo").textContent = `${unlockedCount} / 30 kapı açık`;
+      const pct = unlockedCount === 0 ? 0 : Math.max(3.3, (unlockedCount / 30) * 100);
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       10. GÜN KARTINA TIKLAMA & KİLİT KONTROLÜ
+       ========================================================================= */
+    function handleDayClick(dayNum, cardElement) {
+      if (!isDayUnlocked(dayNum)) {
+        playChime("locked");
+        cardElement.classList.remove("shake-locked");
+        void cardElement.offsetWidth;
+        cardElement.classList.add("shake-locked");
+
+        const remaining = getTimeUntilUnlock(dayNum);
+        const detail = remaining
+          ? `${dayNum}. soru ${dayNum} Aralık 2026'da açılacak (${remaining}).`
+          : `${dayNum}. soru yalnızca ${dayNum} Aralık 2026'da açılabilir.`;
+
+        showToast(`${dayNum} Aralık Kapısı Kilitli`, detail, "lock");
+        return;
+      }
+
+      openDayModal(dayNum);
+    }
+
+    /* =========================================================================
+       11. SORU MODALI, TEMATİK DOKUNUŞLAR VE KADEMELİ İLHAM ETKİLEŞİMİ
+       ========================================================================= */
+    function updateDoneButtonUI() {
+      const btn = document.getElementById("toggleDoneBtn");
+      const label = document.getElementById("toggleDoneLabel");
+      const isDone = Boolean(state.completedDays[state.activeDay]);
+
+      if (isDone) {
+        btn.className = "px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-ink text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5";
+        label.textContent = "Defterime Yazıldı";
+      } else {
+        btn.className = "px-5 py-2.5 rounded-full bg-coral hover:bg-coralDeep text-white text-xs sm:text-sm font-medium shadow-md shadow-coral/25 transition active:scale-95 flex items-center gap-1.5";
+        label.textContent = "Defterime Yazdım";
+      }
+    }
+
+    function openDayModal(dayNum) {
+      const item = ADVENT_DAYS.find((d) => d.day === dayNum);
+      if (!item) return;
+
+      state.activeDay = dayNum;
+      state.hintLevel = 0;
+
+      playChime("open");
+
+      const miniStamp = document.getElementById("modalStampMini");
+      miniStamp.textContent = item.day;
+      miniStamp.className = `w-10 h-10 rounded-xl ${(item.day % 2 === 1) ? "bg-coral" : "bg-blush"} text-white flex items-center justify-center shrink-0 shadow-sm font-serif font-semibold text-base`;
+
+      document.getElementById("modalChapter").textContent = item.chapter;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalDayDate").textContent = `${item.day} Aralık 2026`;
+      document.getElementById("modalQuestionText").textContent = item.question;
+
+      document.getElementById("hintText1").textContent = item.hints[0];
+      document.getElementById("hintText2").textContent = item.hints[1];
+
+      // Tematik illüstrasyon (seçili günler için)
+      const artwork = DAY_ARTWORKS[dayNum];
+      const artworkSlot = document.getElementById("artworkSlot");
+      if (artwork) {
+        artworkSlot.innerHTML = getArtworkSVG(artwork.type, artwork.caption);
+        artworkSlot.classList.remove("hidden");
+      } else {
+        artworkSlot.innerHTML = "";
+        artworkSlot.classList.add("hidden");
+      }
+
+      // Günün Türkçe şarkısını hazırla
+      prepareSongForDay(dayNum);
+
+      updateHintsUI();
+      updateDoneButtonUI();
+
+      const modal = document.getElementById("journalModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function handleQuestionCardTap(event) {
+      const card = document.getElementById("questionInteractiveCard");
+
+      if (event && typeof event.clientX === "number" && event.clientX !== 0) {
+        const rect = card.getBoundingClientRect();
+        const wave = document.createElement("span");
+        const size = Math.max(rect.width, rect.height) * 0.45;
+        wave.className = "click-wave";
+        wave.style.width = `${size}px`;
+        wave.style.height = `${size}px`;
+        wave.style.left = `${event.clientX - rect.left - size / 2}px`;
+        wave.style.top = `${event.clientY - rect.top - size / 2}px`;
+        card.appendChild(wave);
+        setTimeout(() => wave.remove(), 650);
+      }
+
+      state.hintLevel = (state.hintLevel + 1) % 3;
+      if (state.hintLevel > 0) {
+        playChime("hint");
+      }
+      updateHintsUI();
+    }
+
+    function updateHintsUI() {
+      const card = document.getElementById("questionInteractiveCard");
+      const hintsContainer = document.getElementById("hintsContainer");
+      const hintBox1 = document.getElementById("hintBox1");
+      const hintBox2 = document.getElementById("hintBox2");
+      const dot1 = document.getElementById("hintDot1");
+      const dot2 = document.getElementById("hintDot2");
+      const cueLabel = document.getElementById("tapCueLabel");
+      const cueCounter = document.getElementById("tapCueCounter");
+      const rippleSpan = document.getElementById("tapRippleSpan");
+
+      cueCounter.textContent = `${state.hintLevel} / 2`;
+
+      if (state.hintLevel === 0) {
+        hintsContainer.classList.add("hidden");
+        hintBox1.classList.add("hidden");
+        hintBox2.classList.add("hidden");
+
+        card.classList.add("question-invite-glow");
+        rippleSpan.classList.remove("hidden");
+
+        dot1.className = "w-2 h-2 rounded-full bg-blush/35 transition-all duration-300";
+        dot2.className = "w-2 h-2 rounded-full bg-blush/35 transition-all duration-300";
+
+        cueLabel.textContent = "İlham için soruya dokun";
+        cueLabel.className = "text-xs font-medium text-coral";
+      } else if (state.hintLevel === 1) {
+        hintsContainer.classList.remove("hidden");
+        hintBox1.classList.remove("hidden");
+        hintBox2.classList.add("hidden");
+
+        card.classList.add("question-invite-glow");
+        rippleSpan.classList.remove("hidden");
+
+        dot1.className = "w-2.5 h-2.5 rounded-full bg-coral scale-110 transition-all duration-300";
+        dot2.className = "w-2 h-2 rounded-full bg-blush/40 transition-all duration-300";
+
+        cueLabel.textContent = "2. ilham için soruya tekrar dokun";
+        cueLabel.className = "text-xs font-medium text-coral";
+      } else {
+        hintsContainer.classList.remove("hidden");
+        hintBox1.classList.remove("hidden");
+        hintBox2.classList.remove("hidden");
+
+        card.classList.remove("question-invite-glow");
+        rippleSpan.classList.add("hidden");
+
+        dot1.className = "w-2.5 h-2.5 rounded-full bg-coral transition-all duration-300";
+        dot2.className = "w-2.5 h-2.5 rounded-full bg-blush scale-110 transition-all duration-300";
+
+        cueLabel.textContent = "Tüm ilhamlar açık · Gizlemek için dokun";
+        cueLabel.className = "text-xs font-medium text-inkMuted";
+      }
+    }
+
+    function closeDayModal() {
+      closeInlineYouTube();
+      const modal = document.getElementById("journalModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+      state.activeDay = null;
+    }
+
+    function copyCurrentPrompt() {
+      if (state.activeDay === null) return;
+      const item = ADVENT_DAYS.find((d) => d.day === state.activeDay);
+      const song = DAY_SONGS[state.activeDay];
+      if (!item) return;
+
+      const songLine = song ? `\n♪ Günün Şarkısı: ${song.artist} — ${song.track}` : "";
+      const text = `${item.day} Aralık 2026 — ${item.title}${songLine}\n\n${item.question}\n\n• İlham 1: ${item.hints[0]}\n• İlham 2: ${item.hints[1]}`;
+      copyTextFallback(text, "Soru Kopyalandı", "Not uygulamana veya defterine yapıştırabilirsin.");
+    }
+
+    /* =========================================================================
+       12. AÇILAN SORULAR LİSTESİ MODALI
+       ========================================================================= */
+    function openArchiveModal() {
+      const container = document.getElementById("archiveContent");
+      container.innerHTML = "";
+
+      const unlockedDays = ADVENT_DAYS.filter((d) => isDayUnlocked(d.day));
+
+      if (unlockedDays.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="font-serif text-lg text-ink font-medium">Henüz açılmış bir soru yok</p>
+            <p class="text-xs text-inkMuted mt-1.5 max-w-xs mx-auto leading-relaxed">
+              1 Aralık geldiğinde ilk kapı, ilk soru ve ilk şarkı burada seni bekleyecek.
+            </p>
+          </div>
+        `;
+      } else {
+        unlockedDays.forEach((item) => {
+          const isDone = Boolean(state.completedDays[item.day]);
+          const song = DAY_SONGS[item.day];
+          const card = document.createElement("article");
+          card.className = "bg-white rounded-2xl p-4 sm:p-5 border border-blush/25 shadow-sm hover:border-coral/40 transition cursor-pointer";
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg ${(item.day % 2 === 1) ? "bg-coral" : "bg-blush"} text-white text-xs font-serif font-semibold flex items-center justify-center shrink-0">${item.day}</span>
+                <div class="min-w-0">
+                  <h3 class="font-serif text-sm sm:text-base font-semibold text-ink truncate">${item.title}</h3>
+                  <p class="text-[10px] text-inkMuted truncate">${item.day} Aralık 2026 · ♪ ${song.artist} — ${song.track}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-medium px-2.5 py-1 rounded-full shrink-0 ${isDone ? "bg-amber-100 text-amber-800" : "bg-blushSoft text-coral"}">
+                ${isDone ? "Yazıldı ✓" : "Aç"}
+              </span>
+            </div>
+            <p class="text-xs sm:text-[13px] text-ink/85 leading-relaxed">${item.question}</p>
+          `;
+
+          card.addEventListener("click", () => {
+            closeArchiveModal();
+            openDayModal(item.day);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      const modal = document.getElementById("archiveModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeArchiveModal() {
+      const modal = document.getElementById("archiveModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function copyAllUnlockedPrompts() {
+      const unlockedDays = ADVENT_DAYS.filter((d) => isDayUnlocked(d.day));
+      if (unlockedDays.length === 0) {
+        showToast("Henüz Açık Soru Yok", "Kopyalanabilecek açık bir gün henüz bulunmuyor.", "lock");
+        return;
+      }
+
+      const fullText = [
+        "ADVENT CALENDAR 2026 — AÇILAN SORULAR",
+        "=====================================",
+        "",
+        ...unlockedDays.map((item) => {
+          const song = DAY_SONGS[item.day];
+          return `${item.day} Aralık 2026 — ${item.title} (♪ ${song.artist} — ${song.track})\n${item.question}\n• İlham 1: ${item.hints[0]}\n• İlham 2: ${item.hints[1]}\n`;
+        })
+      ].join("\n");
+
+      copyTextFallback(fullText, "Sorular Kopyalandı", `${unlockedDays.length} açık günün sorusu panoya kopyalandı.`);
+    }
+
+    /* =========================================================================
+       13. BAŞLATMA VE OLAY DİNLEYİCİLERİ
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCompletedDays();
+      renderCalendar();
+
+      // Kart içi YouTube oynatıcı kontrolleri
+      document.getElementById("inlinePlayBtn").addEventListener("click", toggleInlineYouTube);
+      document.getElementById("inlinePlayPillBtn").addEventListener("click", toggleInlineYouTube);
+
+      // YouTube dış linki: gerçek sitede direkt açar, sandbox önizleme engellerse linki panoya kopyalar
+      document.getElementById("ytSearchLink").addEventListener("click", (e) => {
+        if (state.activeDay === null) return;
+        const song = DAY_SONGS[state.activeDay];
+        if (!song || !song.ytId) return;
+
+        if (!isSandboxedPreview() && window.self === window.top) return;
+
+        const watchUrl = getYouTubeWatchUrl(song.ytId);
+        const shortUrl = `https://youtu.be/${song.ytId}`;
+        e.preventDefault();
+
+        let opened = null;
+        try {
+          opened = window.open(watchUrl, "_blank", "noopener,noreferrer");
+        } catch (err) {
+          opened = null;
+        }
+
+        if (!opened || opened.closed) {
+          copyTextFallback(
+            shortUrl,
+            "YouTube Linki Kopyalandı",
+            `${song.artist} — ${song.track} bağlantısı panoya kopyalandı.`
+          );
+        }
+      });
+
+      // Doğrudan YouTube linkini kopyala
+      document.getElementById("copySongNameBtn").addEventListener("click", () => {
+        if (state.activeDay === null) return;
+        const song = DAY_SONGS[state.activeDay];
+        if (!song || !song.ytId) return;
+        copyTextFallback(
+          `https://youtu.be/${song.ytId}`,
+          "YouTube Linki Kopyalandı",
+          `${song.artist} — ${song.track} bağlantısı panoya kopyalandı.`
+        );
+      });
+
+      // Soruya tıklayarak kademeli ilham açma
+      const questionCard = document.getElementById("questionInteractiveCard");
+      questionCard.addEventListener("click", handleQuestionCardTap);
+      questionCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleQuestionCardTap(null);
+        }
+      });
+
+      // Modal alt ve üst butonları
+      document.getElementById("closeModalBtn").addEventListener("click", closeDayModal);
+      document.getElementById("copySinglePromptBtn").addEventListener("click", copyCurrentPrompt);
+
+      document.getElementById("toggleDoneBtn").addEventListener("click", () => {
+        if (state.activeDay === null) return;
+        if (state.completedDays[state.activeDay]) {
+          delete state.completedDays[state.activeDay];
+          showToast("İşaret Kaldırıldı", `${state.activeDay}. gün tamamlanmadı olarak güncellendi.`, "lock");
+        } else {
+          state.completedDays[state.activeDay] = true;
+          playChime("open");
+          showToast("Harika!", `${state.activeDay} Aralık defterine yazıldı olarak işaretlendi.`, "success");
+        }
+        saveCompletedDays();
+        updateDoneButtonUI();
+        renderCalendar();
+      });
+
+      // Modal dışına tıklayınca kapat
+      document.getElementById("journalModal").addEventListener("click", (e) => {
+        if (e.target.id === "journalModal") closeDayModal();
+      });
+
+      // Açılan sorular listesi modalı
+      document.getElementById("openArchiveBtn").addEventListener("click", openArchiveModal);
+      document.getElementById("closeArchiveBtn").addEventListener("click", closeArchiveModal);
+      document.getElementById("copyDiaryBtn").addEventListener("click", copyAllUnlockedPrompts);
+      document.getElementById("archiveModal").addEventListener("click", (e) => {
+        if (e.target.id === "archiveModal") closeArchiveModal();
+      });
+
+      // ESC tuşu ile açık modalları kapat
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!document.getElementById("journalModal").classList.contains("hidden")) {
+            closeDayModal();
+          } else if (!document.getElementById("archiveModal").classList.contains("hidden")) {
+            closeArchiveModal();
+          }
+        }
+      });
+
+      // Dokunma sesi aç/kapa
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById("soundOnIcon").classList.toggle("hidden", !state.soundEnabled);
+        document.getElementById("soundOffIcon").classList.toggle("hidden", state.soundEnabled);
+        if (state.soundEnabled) playChime("hint");
+      });
+    });
+  </script>
+</body>
+</html>

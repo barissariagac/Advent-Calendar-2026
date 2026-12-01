@@ -1,0 +1,6 @@
+{
+  "name": "Otuz Gün",
+  "description": "30 gün boyunca her gün tek bir sürpriz soruyla 2026'dan geleceğe iz bırakan minimalist günlük takvimi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

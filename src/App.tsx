@@ -337,20 +337,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-between selection:bg-blush/30 selection:text-ink">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-between selection:bg-blush/30 selection:text-ink pb-[env(safe-area-inset-bottom)]">
       {/* Üst Çubuk: Tarih, Sorular Listesi ve Ses Efekti */}
-      <header className="w-full max-w-2xl px-4 pt-5 pb-2 flex items-center justify-between no-print">
-        <div className="flex items-center gap-2 text-xs font-medium text-inkMuted bg-white/80 backdrop-blur-sm border border-blush/25 px-3 py-1.5 rounded-full shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-coral inline-block" />
+      <header className="w-full max-w-2xl px-3.5 sm:px-4 pt-4 sm:pt-5 pb-2 flex items-center justify-between gap-2 no-print">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium text-inkMuted bg-white/80 backdrop-blur-sm border border-blush/25 px-2.5 sm:px-3 py-1.5 rounded-full shadow-sm whitespace-nowrap shrink-0">
+          <span className="w-2 h-2 rounded-full bg-coral inline-block shrink-0" />
           <span>{formatDisplayDate(now)}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Açılan Sorular Listesi Butonu */}
           <button
             type="button"
             onClick={() => setArchiveOpen(true)}
-            className="flex items-center gap-1.5 text-xs font-medium text-ink bg-white/90 hover:bg-white border border-blush/30 px-3 py-2 rounded-full shadow-sm transition active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-medium text-ink bg-white/90 hover:bg-white border border-blush/30 px-2.5 sm:px-3 py-2 rounded-full shadow-sm transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             aria-label="Açılan Soruları Görüntüle"
           >
             <svg
@@ -596,7 +596,7 @@ export default function App() {
       <div
         role="status"
         aria-live="polite"
-        className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 w-[92%] max-w-sm no-print ${
+        className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 w-[92%] max-w-sm no-print ${
           toast.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
         }`}
       >
@@ -644,7 +644,7 @@ export default function App() {
       {/* GÜN SORUSU MODALI */}
       {activeItem && activeSong && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
+          className="fixed top-0 left-0 right-0 h-[100dvh] z-40 flex items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] px-2.5 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modalTitle"
@@ -652,9 +652,9 @@ export default function App() {
             if (e.target === e.currentTarget) closeDayModal();
           }}
         >
-          <div className="w-full max-w-xl max-h-[92vh] bg-paper rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
+          <div className="w-full max-w-xl max-h-full sm:max-h-[90dvh] bg-paper rounded-[24px] sm:rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
             {/* Modal Üst Çubuk */}
-            <div className="px-5 sm:px-7 pt-5 pb-3.5 bg-white/80 border-b border-blush/20 flex items-center justify-between gap-3">
+            <div className="shrink-0 px-4 sm:px-7 pt-4 sm:pt-5 pb-3 sm:pb-3.5 bg-white/80 border-b border-blush/20 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className={`w-10 h-10 rounded-xl ${
@@ -699,7 +699,7 @@ export default function App() {
             </div>
 
             {/* Modal Kaydırılabilir İçerik */}
-            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-7 py-4 sm:py-5 space-y-3.5 sm:space-y-4">
               {/* TEMATİK İLLÜSTRASYON KARTI (Seçili özel günler için) */}
               {activeArtwork && (
                 <DayArtwork type={activeArtwork.type} caption={activeArtwork.caption} />
@@ -982,7 +982,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-medium text-inkMuted bg-paperWarm px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-medium text-inkMuted bg-paperWarm px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 tabular-nums">
                     {hintLevel} / 2
                   </span>
                 </div>
@@ -1036,14 +1036,14 @@ export default function App() {
             </div>
 
             {/* Modal Alt Çubuk: Soruyu Kopyala & Defterime Yazdım */}
-            <div className="px-5 sm:px-7 py-4 bg-white/90 border-t border-blush/20 flex items-center justify-between gap-2.5">
+            <div className="shrink-0 px-4 sm:px-7 py-3 sm:py-4 bg-white/95 border-t border-blush/20 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={copyCurrentPrompt}
-                className="px-3.5 py-2.5 rounded-full bg-paperWarm/90 hover:bg-blushSoft text-inkMuted hover:text-coral text-xs font-medium transition active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                className="px-3 sm:px-4 py-2.5 rounded-full bg-paperWarm/90 hover:bg-blushSoft text-inkMuted hover:text-coral text-xs font-medium transition active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <svg
-                  className="w-3.5 h-3.5"
+                  className="w-3.5 h-3.5 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -1061,14 +1061,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={toggleDoneForActiveDay}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer ${
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActiveDone
                     ? 'bg-amber-400 hover:bg-amber-500 text-ink font-semibold shadow-sm'
                     : 'bg-coral hover:bg-coralDeep text-white font-medium shadow-md shadow-coral/25'
                 }`}
               >
                 <svg
-                  className="w-4 h-4"
+                  className="w-4 h-4 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.2"
@@ -1086,7 +1086,7 @@ export default function App() {
       {/* AÇILAN SORULAR LİSTESİ MODALI */}
       {archiveOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
+          className="fixed top-0 left-0 right-0 h-[100dvh] z-40 flex items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] px-2.5 sm:p-5 bg-ink/45 backdrop-blur-sm no-print"
           role="dialog"
           aria-modal="true"
           aria-labelledby="archiveTitle"
@@ -1094,8 +1094,8 @@ export default function App() {
             if (e.target === e.currentTarget) setArchiveOpen(false);
           }}
         >
-          <div className="w-full max-w-2xl max-h-[90vh] bg-paper rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
-            <div className="px-5 sm:px-7 py-5 bg-white/85 border-b border-blush/20 flex items-center justify-between">
+          <div className="w-full max-w-2xl max-h-full sm:max-h-[90dvh] bg-paper rounded-[24px] sm:rounded-[28px] shadow-2xl border border-white flex flex-col overflow-hidden animate-unfold">
+            <div className="shrink-0 px-4 sm:px-7 py-4 sm:py-5 bg-white/85 border-b border-blush/20 flex items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-coral font-semibold">
                   Advent Calendar 2026
@@ -1150,7 +1150,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-7 py-4 sm:py-5 space-y-3.5">
               {unlockedDays.length === 0 ? (
                 <div className="text-center py-12 px-4">
                   <p className="font-serif text-lg text-ink font-medium">
